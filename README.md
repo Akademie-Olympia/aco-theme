@@ -13,8 +13,12 @@ aco-theme get accent             # resolved token, for scripts
 ```
 
 Package: `aco-arch-dotfiles-aco-theme`, command `aco-theme`. Every change re-renders all components and reloads the
-running ones (Hyprland, Waybar, kitty, Ghostty; new foot windows), and sets the GTK/portal colour scheme, so GTK 4,
-Firefox and Electron apps follow light/dark too.
+running ones (Hyprland, Waybar, kitty, Ghostty, tmux, Neovim; new foot, Vim and yazi instances), and sets the GTK/portal
+colour scheme, so GTK 4, Firefox and Electron apps follow light/dark too.
+
+Terminals map the 16 ANSI colours to the palette and colour 12 (bright blue) to the **accent**. Shell prompts and other
+CLI tools that only use palette colours (the zsh prompt does) therefore follow light/dark and the accent live, without
+templates of their own.
 
 ## How it works
 
