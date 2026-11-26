@@ -153,14 +153,19 @@ render_all() {
     say "aco-theme: ${tok[theme]} ${tok[mode]}, accent ${tok[accent_name]}, transparency ${tok[transparency]} ($count files)"
 }
 
-reload_all() {
-    local hook
+# Desktop-wide preferences read by GTK and, through the portal, Firefox and Electron apps.
+desktop_prefs() {
     if command -v gsettings >/dev/null; then
         gsettings set org.gnome.desktop.interface color-scheme "${tok[color_scheme]}" 2>/dev/null || true
         gsettings set org.gnome.desktop.interface gtk-theme "${tok[gtk_theme]}" 2>/dev/null || true
         gsettings set org.gnome.desktop.interface font-name "${tok[ui_font]} ${tok[ui_size]}" 2>/dev/null || true
         gsettings set org.gnome.desktop.interface monospace-font-name "${tok[mono_font]} ${tok[mono_size]}" 2>/dev/null || true
     fi
+}
+
+reload_all() {
+    local hook
+    desktop_prefs
     for hook in "$config_home"/*/aco-theme/reload.sh; do
         [[ -f $hook ]] || continue
         bash "$hook" >/dev/null 2>&1 || say "aco-theme: reload failed: $hook"
@@ -259,7 +264,8 @@ usage() {
     cat <<'EOF'
 usage: aco-theme [-q] <command>
   apply                         render all components and reload running apps
-  render                        render only (used at session start)
+  render                        render only (Hyprland does this when the output is missing)
+  session                       set the desktop colour scheme and fonts (run at login)
   mode [dark|light|toggle]      switch light/dark (default: toggle)
   accent <name|#rrggbb>         red orange yellow green cyan blue purple pink graphite
   transparency [on|off|toggle]  translucent bar, launcher and terminals with blur
@@ -278,6 +284,7 @@ shift || true
 case $command in
     apply) apply ;;
     render) resolve && render_all ;;
+    session) resolve && desktop_prefs ;;
     mode) resolve && choose mode "${1:-}" "${tok[mode]}" dark light && apply ;;
     transparency) resolve && choose transparency "${1:-}" "${tok[transparency]}" on off && apply ;;
     accent)
