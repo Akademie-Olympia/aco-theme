@@ -45,8 +45,9 @@ Derived tokens: `accent` (resolved colour), `accent_name`, `on_accent` (readable
 
 Obsidian keeps its settings per vault, so aco-theme renders the snippet itself (`aco-theme/obsidian.css.tpl`) and
 `aco-theme obsidian <vault>` links it to `<vault>/.obsidian/snippets/aco.css`. Enable the snippet once under
-*Settings > Appearance > CSS snippets* and set the base colour scheme to *Adapt to system*; afterwards Obsidian
-follows light/dark, the accent and the fonts. Firefox, Electron and GTK 4 apps follow the light/dark preference
+*Settings > Appearance > CSS snippets* and set the base colour scheme to *Adapt to system*. The snippet always holds
+the current colours; if an open Obsidian keeps the old ones after `aco-theme mode|accent`, toggle the snippet off and
+on (or restart Obsidian). Firefox, Electron and GTK 4 apps follow the light/dark preference
 that `aco-theme session` sets.
 
 ## Add a theme

@@ -234,8 +234,8 @@ EOF
     apply
 }
 
-# Link the rendered Obsidian snippet into a vault; Obsidian re-reads it when
-# the theme changes. Enabling the snippet stays a click in Obsidian.
+# Link the rendered Obsidian snippet into a vault. The link always points at
+# the current colours; enabling the snippet stays a click in Obsidian.
 link_obsidian() {
     local vault=${1:-} snippets
     [[ -d $vault/.obsidian ]] || die "not an Obsidian vault (no .obsidian folder): ${vault:-<missing>}"
