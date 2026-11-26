@@ -7,7 +7,7 @@ Components never hard-code colours; they ship small templates that this tool ren
 aco-theme mode toggle            # dark <-> light (also Super + Shift + T)
 aco-theme accent purple          # red orange yellow green cyan blue purple pink graphite, or #rrggbb
 aco-theme transparency off       # opaque bar/launcher/terminals, no blur
-aco-theme menu                   # picker (also: logo menu > Erscheinungsbild)
+# picker: settings hub > Erscheinungsbild (Super + I, logo menu)
 aco-theme edit                   # personal overrides, applied on save
 aco-theme get accent             # resolved token, for scripts
 ```
@@ -45,5 +45,6 @@ Derived tokens: `accent` (resolved colour), `accent_name`, `on_accent` (readable
 Copy `palettes/aco-dark.conf` and `palettes/aco-light.conf` to `<name>-dark.conf` / `<name>-light.conf`, keep every
 key, then `aco-theme use <name>`.
 
-Dependencies: bash, gawk, glib2 (`gsettings`), adwaita-fonts, ttf-jetbrains-mono-nerd; fuzzel for the menu.
+Dependencies: bash, gawk, glib2 (`gsettings`), adwaita-fonts, ttf-jetbrains-mono-nerd. The theme is a CLI only;
+the graphical picker lives in the settings hub of aco-hypr, so the theme layer depends on no UI tool.
 Details: [PACKAGING.md](PACKAGING.md). [MIT licence](LICENSE).

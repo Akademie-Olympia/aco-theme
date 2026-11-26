@@ -234,32 +234,6 @@ EOF
     apply
 }
 
-menu() {
-    pkill -x fuzzel && exit 0
-    resolve
-    local pick
-    pick=$(printf '%s\n' \
-        "󰔎  Hell / Dunkel umschalten" \
-        "󰂵  Transparenz an / aus" \
-        "󰏘  Akzentfarbe (${tok[accent_name]})" \
-        "󰉼  Theme (${tok[theme]})" \
-        "󰷈  Eigene Anpassungen bearbeiten" |
-        fuzzel --dmenu --hide-prompt --lines=5 --width=34) || exit 0
-    case $pick in
-        *Hell*) choose mode toggle "${tok[mode]}" dark light ;;
-        *Transparenz*) choose transparency toggle "${tok[transparency]}" on off ;;
-        *Akzent*)
-            pick=$(tr ' ' '\n' <<<"$ACCENTS" | fuzzel --dmenu --prompt="Akzent  " --lines=9 --width=24) || exit 0
-            set_choice accent "$pick" ;;
-        *Theme*)
-            pick=$(themes | fuzzel --dmenu --prompt="Theme  " --width=24) || exit 0
-            set_choice theme "$pick" ;;
-        *Anpassungen*) edit_overrides; return ;;
-        *) exit 0 ;;
-    esac
-    apply
-}
-
 usage() {
     cat <<'EOF'
 usage: aco-theme [-q] <command>
@@ -271,7 +245,7 @@ usage: aco-theme [-q] <command>
   transparency [on|off|toggle]  translucent bar, launcher and terminals with blur
   use <theme>                   switch theme family (see: list)
   get <token>                   print a resolved token, e.g. aco-theme get accent
-  status | list | menu | edit   show state, list themes, picker, edit overrides
+  status | list | edit          show state, list themes, edit overrides
 EOF
 }
 
@@ -304,7 +278,6 @@ case $command in
             "${tok[theme]}" "${tok[mode]}" "${tok[accent_name]}" "${tok[accent]}" "${tok[transparency]}" ;;
     list)
         printf 'themes:  %s\naccents: %s\n' "$(themes | paste -sd ' ' -)" "$ACCENTS" ;;
-    menu) menu ;;
     edit) edit_overrides ;;
     -h | --help | help) usage ;;
     *) usage >&2; exit 2 ;;
