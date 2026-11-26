@@ -7,7 +7,7 @@ arch=('any')
 url='https://github.com/Akademie-Olympia/aco-arch-dotfiles'
 license=('LicenseRef-arch-dotfiles-bundle')
 depends=('aco-arch-dotfiles-core>=0.3.0' 'bash' 'gawk' 'glib2' 'adwaita-fonts' 'ttf-jetbrains-mono-nerd')
-optdepends=('fuzzel: picker for `aco-theme menu`')
+optdepends=()
 options=('!strip')
 source=('payload.tar.gz')
 sha256sums=('__SOURCE_SHA256__')
