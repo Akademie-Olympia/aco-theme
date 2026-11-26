@@ -32,8 +32,8 @@ Tokens are merged in this order; later wins:
 3. `palettes/<theme>-<mode>.conf` – colours of the chosen theme and mode
 4. `~/.config/aco/theme.local.conf` – your overrides; `dark.<key>` / `light.<key>` apply to one mode only
 
-Each component keeps templates in `~/.config/<component>/aco-theme/*.tpl`. They are rendered to
-`~/.config/aco/theme/<component>/` and included by the component's own config. An optional
+Each component keeps templates in `~/.config/<component>/aco-theme/` (`*.tpl`, also in subfolders). They are rendered to
+`~/.config/aco/theme/<component>/` with the same relative path and included by the component's own config. An optional
 `aco-theme/reload.sh` next to the templates applies the result live.
 
 Placeholders: `{{token}}` as is, `{{token:hex}}` `rrggbb`, `{{token:rgb}}` `r, g, b`,
@@ -52,6 +52,17 @@ Obsidian keeps its settings per vault, so aco-theme renders the snippet itself (
 the current colours; if an open Obsidian keeps the old ones after `aco-theme mode|accent`, toggle the snippet off and
 on (or restart Obsidian). Firefox, Electron and GTK 4 apps follow the light/dark preference
 that `aco-theme session` sets.
+
+## Profiles
+
+| Profile | Character |
+| --- | --- |
+| `aco` | graphite / paper, the default |
+| `graphit` | neutral greys without a tint |
+| `kuehl` | cool blue-grey |
+| `warm` | sandy, warm greys |
+
+Each exists in dark and light; switch with `aco-theme use <profile>` or in *Einstellungen > Darstellung*.
 
 ## Add a theme
 

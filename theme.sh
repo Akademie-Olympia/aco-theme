@@ -160,15 +160,17 @@ render_template() {
 
 # Render into a fresh directory and swap it in, so removed templates leave no stale files.
 render_all() {
-    local next=$out_dir.next dir tpl component count=0
+    local next=$out_dir.next dir tpl rel component count=0
     rm -rf "$next"
     for dir in "$config_home"/*/aco-theme; do
         [[ -d $dir ]] || continue
         component=$(basename "$(dirname "$dir")")
+        # Templates may sit in subfolders; the output keeps the same relative path.
         while IFS= read -r -d '' tpl; do
-            render_template "$tpl" "$next/$component/$(basename "${tpl%.tpl}")"
+            rel=${tpl#"$dir"/}
+            render_template "$tpl" "$next/$component/${rel%.tpl}"
             count=$((count + 1))
-        done < <(find "$dir" -maxdepth 1 -name '*.tpl' -type f -print0)
+        done < <(find "$dir" -name '*.tpl' -type f -print0)
     done
     mkdir -p "$next"
     rm -rf "$out_dir"
