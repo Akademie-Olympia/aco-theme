@@ -234,6 +234,18 @@ EOF
     apply
 }
 
+# Link the rendered Obsidian snippet into a vault; Obsidian re-reads it when
+# the theme changes. Enabling the snippet stays a click in Obsidian.
+link_obsidian() {
+    local vault=${1:-} snippets
+    [[ -d $vault/.obsidian ]] || die "not an Obsidian vault (no .obsidian folder): ${vault:-<missing>}"
+    snippets=$vault/.obsidian/snippets
+    mkdir -p "$snippets"
+    ln -sfn "$out_dir/aco-theme/obsidian.css" "$snippets/aco.css"
+    say "aco-theme: linked $snippets/aco.css"
+    say "Enable it in Obsidian: Settings > Appearance > CSS snippets > aco; base colour scheme: Adapt to system."
+}
+
 usage() {
     cat <<'EOF'
 usage: aco-theme [-q] <command>
@@ -245,6 +257,7 @@ usage: aco-theme [-q] <command>
   transparency [on|off|toggle]  translucent bar, launcher and terminals with blur
   use <theme>                   switch theme family (see: list)
   get <token>                   print a resolved token, e.g. aco-theme get accent
+  obsidian <vault>              use the ACO colours in an Obsidian vault (CSS snippet)
   status | list | edit          show state, list themes, edit overrides
 EOF
 }
@@ -279,6 +292,7 @@ case $command in
     list)
         printf 'themes:  %s\naccents: %s\n' "$(themes | paste -sd ' ' -)" "$ACCENTS" ;;
     edit) edit_overrides ;;
+    obsidian) link_obsidian "${1:-}" ;;
     -h | --help | help) usage ;;
     *) usage >&2; exit 2 ;;
 esac

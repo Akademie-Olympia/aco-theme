@@ -10,6 +10,7 @@ aco-theme transparency off       # opaque bar/launcher/terminals, no blur (on: t
 # picker: settings hub > Erscheinungsbild (Super + I); toggles in the control centre (Super + U)
 aco-theme edit                   # personal overrides, applied on save
 aco-theme get accent             # resolved token, for scripts
+aco-theme obsidian ~/Notes       # ACO colours in an Obsidian vault (CSS snippet "aco")
 ```
 
 Package: `aco-arch-dotfiles-aco-theme`, command `aco-theme`. Every change re-renders all components and reloads the
@@ -39,6 +40,14 @@ Placeholders: `{{token}}` as is, `{{token:hex}}` `rrggbb`, `{{token:rgb}}` `r, g
 
 Derived tokens: `accent` (resolved colour), `accent_name`, `on_accent` (readable text on accent fills), `alpha`,
 `term_alpha`, `bar_alpha`, `blur`, `color_scheme`, `gtk_theme`, `ansi_black`, `ansi_bright_black`, `ansi_white`, `ansi_bright_white`.
+
+## Apps without a config repository
+
+Obsidian keeps its settings per vault, so aco-theme renders the snippet itself (`aco-theme/obsidian.css.tpl`) and
+`aco-theme obsidian <vault>` links it to `<vault>/.obsidian/snippets/aco.css`. Enable the snippet once under
+*Settings > Appearance > CSS snippets* and set the base colour scheme to *Adapt to system*; afterwards Obsidian
+follows light/dark, the accent and the fonts. Firefox, Electron and GTK 4 apps follow the light/dark preference
+that `aco-theme session` sets.
 
 ## Add a theme
 
