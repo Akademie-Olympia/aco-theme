@@ -17,6 +17,8 @@ state_dir=$config_home/aco
 choices_file=$state_dir/theme.conf
 local_file=$state_dir/theme.local.conf
 out_dir=$state_dir/theme
+# Tone (light/dark) of the wallpaper behind the bar, written by wallpaper.sh.
+tone_file=${XDG_STATE_HOME:-$HOME/.local/state}/aco/wallpaper-tone
 quiet=0
 declare -A tok=()
 
@@ -78,6 +80,27 @@ derive() {
         tok[ansi_white]=${tok[muted]} tok[ansi_bright_white]=${tok[border]}
     fi
     if (($(brightness "$accent") > 170)); then tok[on_accent]=$dark; else tok[on_accent]=$light; fi
+    derive_bar
+}
+
+# Bar text and tint. "auto" uses the tone of the wallpaper's top edge that
+# wallpaper.sh records (`aco-theme bar tone`), and the light/dark mode until
+# one is known. With transparency off the bar is solid in the normal colours.
+derive_bar() {
+    local style=${tok[bar_text]} tone
+    case $style in auto | light | dark) ;; *) die "bar_text must be auto, light or dark, got '$style'" ;; esac
+    if [[ ${tok[transparency]} == off ]]; then
+        tok[bar_fg]=${tok[text]} tok[bar_tint]=${tok[bg_alt]}
+        return
+    fi
+    if [[ $style == auto ]]; then
+        tone=$(cat "$tone_file" 2>/dev/null || true)
+        [[ $tone == light || $tone == dark ]] || tone=${tok[mode]}
+        # Dark wallpaper -> light text and the other way round.
+        if [[ $tone == dark ]]; then style=light; else style=dark; fi
+    fi
+    tok[bar_style]=$style
+    tok[bar_fg]=${tok[bar_${style}_fg]} tok[bar_tint]=${tok[bar_${style}_tint]}
 }
 
 resolve() {
@@ -163,11 +186,14 @@ desktop_prefs() {
     fi
 }
 
+# reload_all [COMPONENT...]: run the reload hooks of all (or only the named) components.
 reload_all() {
-    local hook
-    desktop_prefs
+    local hook component
+    (($#)) || desktop_prefs
     for hook in "$config_home"/*/aco-theme/reload.sh; do
         [[ -f $hook ]] || continue
+        component=${hook%/aco-theme/reload.sh} component=${component##*/}
+        (($#)) && [[ " $* " != *" $component "* ]] && continue
         bash "$hook" >/dev/null 2>&1 || say "aco-theme: reload failed: $hook"
     done
 }
@@ -201,7 +227,30 @@ apply() {
     tok=()
     resolve
     render_all
-    reload_all
+    reload_all "$@"
+}
+
+# bar text auto|light|dark | bar opacity 0..1 | bar tone light|dark (from wallpaper.sh)
+bar_command() {
+    local what=${1:-} value=${2:-}
+    case $what in
+        text)
+            [[ $value == auto || $value == light || $value == dark ]] || die "usage: aco-theme bar text auto|light|dark"
+            set_choice bar_text "$value" && apply waybar ;;
+        opacity)
+            [[ $value =~ ^(0(\.[0-9]+)?|1(\.0+)?)$ ]] || die "usage: aco-theme bar opacity <0..1>"
+            set_choice bar_opacity "$value" && apply waybar ;;
+        tone)
+            [[ $value == light || $value == dark ]] || die "usage: aco-theme bar tone light|dark"
+            [[ $(cat "$tone_file" 2>/dev/null) == "$value" ]] && return 0
+            mkdir -p "${tone_file%/*}"
+            printf '%s\n' "$value" >"$tone_file"
+            resolve
+            # Only an automatic bar changes with the wallpaper.
+            [[ ${tok[bar_text]} == auto ]] && apply waybar
+            return 0 ;;
+        *) die "usage: aco-theme bar text|opacity|tone <value>" ;;
+    esac
 }
 
 themes() {
@@ -255,6 +304,8 @@ usage: aco-theme [-q] <command>
   mode [dark|light|toggle]      switch light/dark (default: toggle)
   accent <name|#rrggbb>         red orange yellow green cyan blue purple pink graphite
   transparency [on|off|toggle]  translucent bar, launcher and terminals with blur
+  bar text auto|light|dark      bar text: matching the wallpaper, or always light/dark
+  bar opacity <0..1>            tint behind the bar (0 = none, 1 = solid)
   use <theme>                   switch theme family (see: list)
   get <token>                   print a resolved token, e.g. aco-theme get accent
   obsidian <vault>              use the ACO colours in an Obsidian vault (CSS snippet)
@@ -269,7 +320,8 @@ fi
 command=${1:-status}
 shift || true
 case $command in
-    apply) apply ;;
+    apply) apply "$@" ;;
+    bar) bar_command "$@" ;;
     render) resolve && render_all ;;
     session) resolve && desktop_prefs ;;
     mode) resolve && choose mode "${1:-}" "${tok[mode]}" dark light && apply ;;

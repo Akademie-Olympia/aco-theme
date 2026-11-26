@@ -6,7 +6,9 @@ Components never hard-code colours; they ship small templates that this tool ren
 ```bash
 aco-theme mode toggle            # dark <-> light (also Super + Shift + T)
 aco-theme accent purple          # red orange yellow green cyan blue purple pink graphite, or #rrggbb
-aco-theme transparency off       # opaque bar/launcher/terminals, no blur (on: the bar is fully transparent)
+aco-theme transparency off       # opaque bar/launcher/terminals, no blur
+aco-theme bar text auto           # bar text light or dark to suit the wallpaper (or: light, dark)
+aco-theme bar opacity 0.25       # tint behind the bar, 0 (none) to 1 (solid)
 # picker: settings hub > Erscheinungsbild (Super + I); toggles in the control centre (Super + U)
 aco-theme edit                   # personal overrides, applied on save
 aco-theme get accent             # resolved token, for scripts
@@ -39,7 +41,8 @@ Placeholders: `{{token}}` as is, `{{token:hex}}` `rrggbb`, `{{token:rgb}}` `r, g
 `{{token:aNN}}` / `{{token:xNN}}` with a fixed opacity of NN %. Unknown tokens fail loudly.
 
 Derived tokens: `accent` (resolved colour), `accent_name`, `on_accent` (readable text on accent fills), `alpha`,
-`term_alpha`, `bar_alpha`, `blur`, `color_scheme`, `gtk_theme`, `ansi_black`, `ansi_bright_black`, `ansi_white`, `ansi_bright_white`.
+`term_alpha`, `bar_alpha`, `bar_fg` and `bar_tint` (bar text and tint; with `bar_text = auto` chosen from the
+wallpaper tone that wallpaper.sh records in `~/.local/state/aco/wallpaper-tone`), `blur`, `color_scheme`, `gtk_theme`, `ansi_black`, `ansi_bright_black`, `ansi_white`, `ansi_bright_white`.
 
 ## Apps without a config repository
 
