@@ -34,13 +34,14 @@ Tokens are merged in this order; later wins:
 
 Each component keeps templates in `~/.config/<component>/aco-theme/` (`*.tpl`, also in subfolders). They are rendered to
 `~/.config/aco/theme/<component>/` with the same relative path and included by the component's own config. An optional
-`aco-theme/reload.sh` next to the templates applies the result live.
+`aco-theme/reload.sh` next to the templates applies the result live, an optional `aco-theme/session.sh` runs at
+every login (`aco-theme session`), for example to sync themes that live outside `~/.config`.
 
 Placeholders: `{{token}}` as is, `{{token:hex}}` `rrggbb`, `{{token:rgb}}` `r, g, b`,
 `{{token:rgba}}` / `{{token:xa}}` with the surface opacity (1 when transparency is off),
 `{{token:aNN}}` / `{{token:xNN}}` with a fixed opacity of NN %. Unknown tokens fail loudly.
 
-Derived tokens: `accent` (resolved colour), `accent_name`, `on_accent` (readable text on accent fills), `alpha`,
+Derived tokens: `vscode_base` (`vs-dark` or `vs`), `accent` (resolved colour), `accent_name`, `on_accent` (readable text on accent fills), `alpha`,
 `term_alpha`, `bar_alpha`, `bar_fg` and `bar_tint` (bar text and tint; with `bar_text = auto` chosen from the
 wallpaper tone that wallpaper.sh records in `~/.local/state/aco/wallpaper-tone`), `blur`, `color_scheme`, `gtk_theme`, `ansi_black`, `ansi_bright_black`, `ansi_white`, `ansi_bright_white`.
 
