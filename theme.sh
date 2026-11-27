@@ -62,8 +62,12 @@ derive() {
     tok[accent]=$accent
 
     case ${tok[transparency]} in
-        on) tok[alpha]=${tok[opacity]} tok[term_alpha]=${tok[term_opacity]} tok[bar_alpha]=${tok[bar_opacity]} tok[blur]=true ;;
-        off) tok[alpha]=1 tok[term_alpha]=1 tok[bar_alpha]=1 tok[blur]=false ;;
+        on)
+            tok[alpha]=${tok[opacity]} tok[chrome_alpha]=0.94
+            tok[term_alpha]=${tok[term_opacity]} tok[bar_alpha]=${tok[bar_opacity]} tok[blur]=true ;;
+        off)
+            tok[alpha]=1 tok[chrome_alpha]=1
+            tok[term_alpha]=1 tok[bar_alpha]=1 tok[blur]=false ;;
         *) die "transparency must be on or off, got '${tok[transparency]}'" ;;
     esac
 
