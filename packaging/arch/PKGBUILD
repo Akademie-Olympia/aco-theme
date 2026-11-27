@@ -1,6 +1,6 @@
 # Package-local recipe. Stage checksummed sources with packaging/arch/build.sh.
 pkgname=aco-arch-dotfiles-aco-theme
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
 pkgdesc='Shared ACO theme: palettes, light/dark, accents and transparency for all components'
 arch=('any')
