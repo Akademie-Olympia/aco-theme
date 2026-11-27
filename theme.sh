@@ -71,11 +71,11 @@ derive() {
     # Terminal greys: "black" must stay readable on light backgrounds as well.
     local dark light
     if [[ ${tok[mode]} == dark ]]; then
-        dark=${tok[bg]} light=${tok[text]} tok[color_scheme]=prefer-dark tok[gtk_theme]=Adwaita-dark
+        dark=${tok[bg]} light=${tok[text]} tok[color_scheme]=prefer-dark tok[gtk_theme]=Adwaita-dark tok[vscode_base]=vs-dark
         tok[ansi_black]=${tok[surface_alt]} tok[ansi_bright_black]=${tok[muted]}
         tok[ansi_white]=${tok[subtext]} tok[ansi_bright_white]=${tok[text]}
     else
-        dark=${tok[text]} light=${tok[surface]} tok[color_scheme]=prefer-light tok[gtk_theme]=Adwaita
+        dark=${tok[text]} light=${tok[surface]} tok[color_scheme]=prefer-light tok[gtk_theme]=Adwaita tok[vscode_base]=vs
         tok[ansi_black]=${tok[text]} tok[ansi_bright_black]=${tok[subtext]}
         tok[ansi_white]=${tok[muted]} tok[ansi_bright_white]=${tok[border]}
     fi
@@ -186,6 +186,17 @@ desktop_prefs() {
         gsettings set org.gnome.desktop.interface font-name "${tok[ui_font]} ${tok[ui_size]}" 2>/dev/null || true
         gsettings set org.gnome.desktop.interface monospace-font-name "${tok[mono_font]} ${tok[mono_size]}" 2>/dev/null || true
     fi
+}
+
+# At login: desktop preferences, then every component's aco-theme/session.sh
+# (for example syncing app themes that live outside ~/.config, like Obsidian vaults).
+session_hooks() {
+    local hook
+    desktop_prefs
+    for hook in "$config_home"/*/aco-theme/session.sh; do
+        [[ -f $hook ]] || continue
+        bash "$hook" >/dev/null 2>&1 || say "aco-theme: session hook failed: $hook"
+    done
 }
 
 # reload_all [COMPONENT...]: run the reload hooks of all (or only the named) components.
@@ -302,7 +313,7 @@ usage() {
 usage: aco-theme [-q] <command>
   apply                         render all components and reload running apps
   render                        render only (Hyprland does this when the output is missing)
-  session                       set the desktop colour scheme and fonts (run at login)
+  session                       desktop colour scheme, fonts and component session hooks (run at login)
   mode [dark|light|toggle]      switch light/dark (default: toggle)
   accent <name|#rrggbb>         red orange yellow green cyan blue purple pink graphite
   transparency [on|off|toggle]  translucent bar, launcher and terminals with blur
@@ -325,7 +336,7 @@ case $command in
     apply) apply "$@" ;;
     bar) bar_command "$@" ;;
     render) resolve && render_all ;;
-    session) resolve && desktop_prefs ;;
+    session) resolve && session_hooks ;;
     mode) resolve && choose mode "${1:-}" "${tok[mode]}" dark light && apply ;;
     transparency) resolve && choose transparency "${1:-}" "${tok[transparency]}" on off && apply ;;
     accent)
