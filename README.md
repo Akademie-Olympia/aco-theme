@@ -41,7 +41,7 @@ Placeholders: `{{token}}` as is, `{{token:hex}}` `rrggbb`, `{{token:rgb}}` `r, g
 `{{token:rgba}}` / `{{token:xa}}` with the surface opacity (1 when transparency is off),
 `{{token:aNN}}` / `{{token:xNN}}` with a fixed opacity of NN %. Unknown tokens fail loudly.
 
-Derived tokens: `vscode_base` (`vs-dark` or `vs`), `accent` (resolved colour), `accent_name`, `on_accent` (readable text on accent fills), `alpha`,
+Derived tokens: `clock_format` / `clock_qt` (strftime and Qt time format from the choice `clock = 24|12`, set with `aco-theme clock 24|12`), `vscode_base` (`vs-dark` or `vs`), `accent` (resolved colour), `accent_name`, `on_accent` (readable text on accent fills), `alpha`,
 `chrome_alpha` (0.94 for native window chrome when transparency is on, 1 when off),
 `term_alpha`, `bar_alpha`, `bar_fg` and `bar_tint` (bar text and tint; with `bar_text = auto` chosen from the
 wallpaper tone that wallpaper.sh records in `~/.local/state/aco/wallpaper-tone`), `blur`, `color_scheme`, `gtk_theme`, `ansi_black`, `ansi_bright_black`, `ansi_white`, `ansi_bright_white`.
