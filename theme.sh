@@ -71,6 +71,13 @@ derive() {
         *) die "transparency must be on or off, got '${tok[transparency]}'" ;;
     esac
 
+    # Clocks: strftime (bar, lock screen, scripts) and Qt (login screen) formats.
+    case ${tok[clock]} in
+        24) tok[clock_format]=%H:%M tok[clock_qt]=HH:mm ;;
+        12) tok[clock_format]='%I:%M %p' tok[clock_qt]='h:mm AP' ;;
+        *) die "clock must be 24 or 12, got '${tok[clock]}'" ;;
+    esac
+
     # Text on accent-coloured fills is the darkest or lightest palette colour.
     # Terminal greys: "black" must stay readable on light backgrounds as well.
     local dark light
@@ -321,6 +328,7 @@ usage: aco-theme [-q] <command>
   mode [dark|light|toggle]      switch light/dark (default: toggle)
   accent <name|#rrggbb>         red orange yellow green cyan blue purple pink graphite
   transparency [on|off|toggle]  translucent bar, launcher and terminals with blur
+  clock 24|12                   time format of every clock (bar, lock screen, login, apps)
   bar text auto|light|dark      bar text: matching the wallpaper, or always light/dark
   bar opacity <0..1>            tint behind the bar (0 = none, 1 = solid)
   use <theme>                   switch theme family (see: list)
@@ -343,6 +351,9 @@ case $command in
     session) resolve && session_hooks ;;
     mode) resolve && choose mode "${1:-}" "${tok[mode]}" dark light && apply ;;
     transparency) resolve && choose transparency "${1:-}" "${tok[transparency]}" on off && apply ;;
+    clock)
+        [[ ${1:-} == 24 || ${1:-} == 12 ]] || die "usage: aco-theme clock 24|12"
+        set_choice clock "$1" && apply ;;
     accent)
         is_color "${1:-}" || [[ -n ${1:-} && " $ACCENTS " == *" $1 "* ]] ||
             die "usage: aco-theme accent <$(tr ' ' '|' <<<"$ACCENTS")|#rrggbb>"
